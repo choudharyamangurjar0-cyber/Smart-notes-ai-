@@ -1,0 +1,8 @@
+{
+  "name": "Smart Notes AI",
+  "description": "Intelligent academic assistant for KUK, MDU, and DU students providing smart notes, PYQ analysis, mock papers, and last-night revision.",
+  "requestFramePermissions": [
+    "camera",
+    "microphone"
+  ]
+}
