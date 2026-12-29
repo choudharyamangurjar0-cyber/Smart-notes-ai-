@@ -1,6 +1,45 @@
-import { GoogleGenAI } from "@google/genai";
 
-const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY });
+const WORKER_URL = "https://smart-notes-ai-backend.gurjaraman9143.workers.dev";
+
+type GeminiRequest = {
+  model: string;
+  contents: unknown;
+  config?: Record<string, unknown>;
+};
+
+async function requestGemini(args: GeminiRequest): Promise<string> {
+  const response = await fetch(`${WORKER_URL}/generate`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json"
+    },
+    body: JSON.stringify(args)
+  });
+
+  const data = await response.json();
+
+  if (!response.ok) {
+    throw new Error(data.error || `Gemini API error: ${response.status}`);
+  }
+
+  return (data.candidates || [])
+    .flatMap((candidate: any) => candidate.content?.parts || [])
+    .map((part: any) => part.text || "")
+    .join("");
+}
+
+const ai = {
+  models: {
+    generateContent: async (args: GeminiRequest) => ({
+      text: await requestGemini(args)
+    }),
+
+    generateContentStream: async function* (args: GeminiRequest) {
+      const text = await requestGemini(args);
+      yield { text };
+    }
+  }
+};
 
 export interface StudySection {
   id: string;
