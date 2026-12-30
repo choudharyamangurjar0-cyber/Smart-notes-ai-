@@ -143,7 +143,7 @@ End with: "> ✅ Notes complete! Ask me to quiz you or switch to another mode."
 
   try {
     const response = await ai.models.generateContentStream({
-      model: "gemini-helium",
+      model: "gemini-3-flash-preview",
       contents: prompt,
     });
 
@@ -208,7 +208,7 @@ ${paperText}
 
   try {
     const response = await ai.models.generateContentStream({
-      model: "gemini-helium",
+      model: "gemini-3-flash-preview",
       contents: prompt,
     });
 
@@ -247,7 +247,7 @@ Language: Professional Academic English. Analytical and strategic tone.
 
   try {
     const response = await ai.models.generateContentStream({
-      model: "gemini-helium",
+      model: "gemini-3-flash-preview",
       contents: prompt,
     });
 
@@ -302,7 +302,7 @@ Language: Professional English throughout.
 
   try {
     const response = await ai.models.generateContent({
-      model: "gemini-helium",
+      model: "gemini-3-flash-preview",
       contents: prompt,
     });
     return response.text;
