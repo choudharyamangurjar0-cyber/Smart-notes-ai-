@@ -11,11 +11,11 @@ import html2pdf from 'html2pdf.js';
 import { TransformWrapper, TransformComponent } from 'react-zoom-pan-pinch';
 import { generateStudyNotes, generateQuiz, QuizQuestion, generatePracticePaper, PracticePaper, chatWithNotes, StudySection, DEFAULT_SECTIONS, analyzePYQ, generateLastNightRevision, generateMockPaper } from './services/geminiService';
 import { cn } from './lib/utils';
-
+ 
 type StudyState = 'idle' | 'generating' | 'viewing' | 'quizzing' | 'quiz-loading' | 'quiz-results' | 'exam-prep' | 'exam-prep-loading' | 'mode-selector' | 'input-step';
-
+ 
 type Mode = 1 | 2 | 3 | 4;
-
+ 
 const ACADEMIC_QUOTES = [
   "Education is the most powerful weapon which you can use to change the world.",
   "The beautiful thing about learning is that no one can take it away from you.",
@@ -23,7 +23,7 @@ const ACADEMIC_QUOTES = [
   "Live as if you were to die tomorrow. Learn as if you were to live forever.",
   "Success is the sum of small efforts, repeated day in and day out."
 ];
-
+ 
 export default function App() {
   const [topic, setTopic] = useState('');
   const [university, setUniversity] = useState('');
@@ -39,7 +39,7 @@ export default function App() {
   
   const [activeMode, setActiveMode] = useState<Mode | null>(null);
   const [subStep, setSubStep] = useState(0);
-
+ 
   const [notes, setNotes] = useState('');
   const [status, setStatus] = useState<StudyState>('idle');
   const [quoteIdx, setQuoteIdx] = useState(0);
@@ -60,7 +60,7 @@ export default function App() {
   const [sections, setSections] = useState<StudySection[]>(DEFAULT_SECTIONS);
   const [showSectionManager, setShowSectionManager] = useState(false);
   const [dynamicHeadings, setDynamicHeadings] = useState<{id: string, text: string}[]>([]);
-
+ 
   useEffect(() => {
     if (status === 'viewing') {
       // Small timeout to wait for React to render headings
@@ -77,13 +77,13 @@ export default function App() {
   const notesRef = useRef<HTMLDivElement>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const chatScrollRef = useRef<HTMLDivElement>(null);
-
+ 
   useEffect(() => {
     if (chatScrollRef.current) {
       chatScrollRef.current.scrollTop = chatScrollRef.current.scrollHeight;
     }
   }, [chatMessages]);
-
+ 
   useEffect(() => {
     let interval: NodeJS.Timeout;
     if (status === 'quizzing' && !isTimerPaused && timeLeft > 0) {
@@ -95,7 +95,7 @@ export default function App() {
     }
     return () => clearInterval(interval);
   }, [status, isTimerPaused, timeLeft]);
-
+ 
   useEffect(() => {
     if (status === 'generating') {
       const interval = setInterval(() => {
@@ -104,13 +104,13 @@ export default function App() {
       return () => clearInterval(interval);
     }
   }, [status]);
-
+ 
   const handleGenerate = async (e?: React.FormEvent) => {
     e?.preventDefault();
     setError(null);
     setStatus('generating');
     setNotes('');
-
+ 
     try {
       if (activeMode === 1) {
         await generateStudyNotes(topic || subject, (chunk) => setNotes(chunk), sections);
@@ -125,28 +125,29 @@ export default function App() {
       setStatus('viewing');
     } catch (err) {
       console.error(err);
+      alert(err instanceof Error ? err.message : String(err));
       setError('Failed to generate. Please check your connection and try again.');
       setStatus('idle');
     }
   };
-
+ 
   const handleCopy = () => {
     navigator.clipboard.writeText(notes);
     setCopied(true);
     setTimeout(() => setCopied(false), 2000);
   };
-
+ 
   const handlePrint = () => {
     window.print();
   };
-
+ 
   const handleDownloadPDF = () => {
     if (!notesRef.current) return;
     
     // Temporary disable editing mode for PDF generation to ensure preview is captured
     const wasEditing = isEditing;
     if (wasEditing) setIsEditing(false);
-
+ 
     setTimeout(() => {
       const element = notesRef.current;
       const opt = {
@@ -156,22 +157,22 @@ export default function App() {
         html2canvas: { scale: 2, useCORS: true, logging: false },
         jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' as const }
       };
-
+ 
       html2pdf().set(opt).from(element).save().then(() => {
         if (wasEditing) setIsEditing(true);
       });
     }, 500);
   };
-
+ 
   const handleSendMessage = async (e?: React.FormEvent) => {
     e?.preventDefault();
     if (!chatInput.trim() || isChatLoading) return;
-
+ 
     const userMessage = chatInput.trim();
     setChatInput('');
     setChatMessages(prev => [...prev, { role: 'user', content: userMessage }]);
     setIsChatLoading(true);
-
+ 
     try {
       const response = await chatWithNotes(topic, notes, userMessage, chatMessages);
       setChatMessages(prev => [...prev, { role: 'model', content: response }]);
@@ -182,11 +183,11 @@ export default function App() {
       setIsChatLoading(false);
     }
   };
-
+ 
   const handleFormat = (type: 'bold' | 'italic' | 'underline') => {
     const textarea = textareaRef.current;
     if (!textarea) return;
-
+ 
     const start = textarea.selectionStart;
     const end = textarea.selectionEnd;
     const selectedText = notes.substring(start, end);
@@ -203,7 +204,7 @@ export default function App() {
         formattedText = `<u>${selectedText}</u>`;
         break;
     }
-
+ 
     const newNotes = notes.substring(0, start) + formattedText + notes.substring(end);
     setNotes(newNotes);
     
@@ -213,7 +214,7 @@ export default function App() {
       textarea.setSelectionRange(start + (type === 'underline' ? 3 : type === 'bold' ? 2 : 1), start + formattedText.length - (type === 'underline' ? 4 : type === 'bold' ? 2 : 1));
     }, 0);
   };
-
+ 
   const handleNew = () => {
     setTopic('');
     setSubject('');
@@ -239,7 +240,7 @@ export default function App() {
     setIsTimerPaused(false);
     setSections(DEFAULT_SECTIONS);
   };
-
+ 
   const moveSection = (index: number, direction: 'up' | 'down') => {
     const newSections = [...sections];
     const targetIndex = direction === 'up' ? index - 1 : index + 1;
@@ -248,15 +249,15 @@ export default function App() {
     [newSections[index], newSections[targetIndex]] = [newSections[targetIndex], newSections[index]];
     setSections(newSections);
   };
-
+ 
   const toggleSection = (id: string) => {
     setSections(prev => prev.map(s => s.id === id ? { ...s, enabled: !s.enabled } : s));
   };
-
+ 
   const renameSection = (id: string, newTitle: string) => {
     setSections(prev => prev.map(s => s.id === id ? { ...s, title: newTitle } : s));
   };
-
+ 
   const handleStartQuiz = async () => {
     setStatus('quiz-loading');
     try {
@@ -275,7 +276,7 @@ export default function App() {
       setStatus('viewing');
     }
   };
-
+ 
   const handleCreatePracticePaper = async () => {
     setStatus('exam-prep-loading');
     try {
@@ -288,7 +289,7 @@ export default function App() {
       setStatus('viewing');
     }
   };
-
+ 
   const handleAnswerSelect = (idx: number) => {
     if (selectedAnswer !== null) return;
     setSelectedAnswer(idx);
@@ -297,7 +298,7 @@ export default function App() {
       setQuizScore(prev => prev + 1);
     }
   };
-
+ 
   const handleNextQuestion = () => {
     setSelectedAnswer(null);
     setShowExplanation(false);
@@ -307,16 +308,16 @@ export default function App() {
       setStatus('quiz-results');
     }
   };
-
+ 
   const formatTime = (seconds: number) => {
     const mins = Math.floor(seconds / 60);
     const secs = seconds % 60;
     return `${mins}:${secs.toString().padStart(2, '0')}`;
   };
-
+ 
   const wordCount = notes.split(/\s+/).filter(Boolean).length;
   const readTime = Math.ceil(wordCount / 200);
-
+ 
   const getMotivationalMessage = (score: number, total: number) => {
     const percentage = (score / total) * 100;
     if (percentage === 100) return "Academic Excellence! You've mastered this topic.";
@@ -324,7 +325,7 @@ export default function App() {
     if (percentage >= 60) return "Good progress. With a bit more review, you'll be an expert.";
     return "Learning is a journey. Review the notes and try again to improve!";
   };
-
+ 
   return (
     <div className="min-h-screen bg-bg-main selection:bg-indigo-100 selection:text-indigo-900 border-t-4 border-brand-primary">
       {status === 'idle' && (
@@ -352,7 +353,7 @@ export default function App() {
             </h1>
             <p className="text-2xl font-medium text-gray-500 mb-2">Welcome to Smart Notes AI</p>
             <p className="text-xl text-gray-400 mb-16 font-display italic">How may I assist your academic progress today?</p>
-
+ 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6 max-w-4xl mx-auto">
               {[
                 { 
@@ -412,7 +413,7 @@ export default function App() {
                 </button>
               ))}
             </div>
-
+ 
             <div className="mt-20 flex flex-wrap justify-center gap-10 opacity-30">
               <span className="text-xs font-black uppercase tracking-[0.3em]">KUK (Kurukshetra)</span>
               <span className="text-xs font-black uppercase tracking-[0.3em]">MDU (Rohtak)</span>
@@ -420,7 +421,7 @@ export default function App() {
             </div>
           </motion.main>
         )}
-
+ 
         {status === 'input-step' && (
           <motion.div
             key="input-step"
@@ -435,7 +436,7 @@ export default function App() {
             >
               <RotateCcw className="w-3 h-3" /> Back to Menu
             </button>
-
+ 
             <div className="bg-white p-10 md:p-16 rounded-[3rem] shadow-2xl shadow-indigo-100 border border-gray-100">
               {activeMode === 1 && (
                 <div className="space-y-8">
@@ -462,7 +463,7 @@ export default function App() {
                   </div>
                 </div>
               )}
-
+ 
               {activeMode === 2 && (
                 <div className="space-y-8">
                   {subStep === 1 && (
@@ -496,7 +497,7 @@ export default function App() {
                   )}
                 </div>
               )}
-
+ 
               {activeMode === 3 && (
                 <div className="space-y-8">
                   {subStep === 1 && (
@@ -524,7 +525,7 @@ export default function App() {
                   )}
                 </div>
               )}
-
+ 
               {activeMode === 4 && (
                 <div className="space-y-8">
                   {subStep === 1 && (
@@ -555,7 +556,7 @@ export default function App() {
             </div>
           </motion.div>
         )}
-
+ 
             <AnimatePresence>
               {showSectionManager && (
                 <div className="fixed inset-0 z-50 flex items-center justify-center p-6 bg-black/20 backdrop-blur-sm">
@@ -577,7 +578,7 @@ export default function App() {
                         <XCircle className="w-6 h-6 text-gray-400" />
                       </button>
                     </div>
-
+ 
                     <div className="flex-1 overflow-y-auto p-8 space-y-3 custom-scrollbar">
                       {sections.map((section, idx) => (
                         <div 
@@ -603,7 +604,7 @@ export default function App() {
                               <Play className="w-3 h-3 rotate-90 fill-current" />
                             </button>
                           </div>
-
+ 
                           <div className="flex-1">
                             <input 
                               value={section.title}
@@ -612,7 +613,7 @@ export default function App() {
                             />
                             <p className="text-[10px] text-gray-500 mt-1">{section.description}</p>
                           </div>
-
+ 
                           <button 
                             onClick={() => toggleSection(section.id)}
                             className={cn(
@@ -627,7 +628,7 @@ export default function App() {
                         </div>
                       ))}
                     </div>
-
+ 
                     <div className="p-8 border-t border-gray-100 flex justify-end gap-3">
                       <button 
                         onClick={() => setSections(DEFAULT_SECTIONS)}
@@ -646,7 +647,7 @@ export default function App() {
                 </div>
               )}
             </AnimatePresence>
-
+ 
         {status === 'generating' && (
           <motion.div
             key="generating"
@@ -674,7 +675,7 @@ export default function App() {
                 "Smart Notes AI is curating your personalized study materials. This will only take a moment..."
               </motion.p>
             </AnimatePresence>
-
+ 
             {notes && (
               <div className="mt-20 w-full max-w-4xl bg-white p-10 rounded-3xl border border-gray-200 opacity-60 scale-95 overflow-hidden max-h-80 pointer-events-none shadow-xl">
                 <div className="markdown-body">
@@ -697,7 +698,7 @@ export default function App() {
             )}
           </motion.div>
         )}
-
+ 
         {status === 'viewing' && (
           <motion.div
             key="viewing"
@@ -743,7 +744,7 @@ export default function App() {
                     </button>
                   </div>
                 </div>
-
+ 
                 <div className="pt-4 border-t border-gray-100 h-96 flex flex-col">
                   <div className="flex items-center justify-between mb-4">
                     <p className="text-[10px] uppercase tracking-[0.2em] text-gray-400 font-bold">Study Chat</p>
@@ -795,7 +796,7 @@ export default function App() {
                       </div>
                     )}
                   </div>
-
+ 
                   <form onSubmit={handleSendMessage} className="relative mt-auto">
                     <input
                       value={chatInput}
@@ -812,7 +813,7 @@ export default function App() {
                     </button>
                   </form>
                 </div>
-
+ 
                 <div>
                   <p className="text-[10px] uppercase tracking-[0.2em] text-gray-400 font-bold mb-4">Note Navigation</p>
                   <div className="space-y-1">
@@ -833,7 +834,7 @@ export default function App() {
                   </div>
                 </div>
               </nav>
-
+ 
               <div className="p-6 border-t border-gray-50">
                 <button 
                   onClick={handleDownloadPDF}
@@ -844,7 +845,7 @@ export default function App() {
                 </button>
               </div>
             </aside>
-
+ 
             {/* Main Content Area */}
             <div className="flex-1 flex flex-col min-w-0">
               {/* Top Header */}
@@ -883,7 +884,7 @@ export default function App() {
                   <div className="text-[11px] text-gray-400 uppercase font-bold tracking-widest whitespace-nowrap hidden sm:block">Read time: <span className="text-gray-900">{readTime} mins</span></div>
                 </div>
               </header>
-
+ 
               {/* Viewport */}
               <main className="flex-1 overflow-y-auto p-4 md:p-12 print:p-0 print:overflow-visible">
                 <div className="max-w-4xl mx-auto space-y-12 print:max-w-none">
@@ -995,7 +996,7 @@ export default function App() {
                       )}
                     </div>
                   </div>
-
+ 
                   {/* Desktop Only Footer in Main area */}
                   <div className="flex items-center justify-between px-4 pb-12 no-print">
                     <p className="text-[10px] font-mono uppercase tracking-[0.2em] text-gray-400">Engine: SmartNotes-v4.2-Academic</p>
@@ -1024,7 +1025,7 @@ export default function App() {
             </div>
           </motion.div>
         )}
-
+ 
         {status === 'quiz-loading' && (
           <motion.div
             key="quiz-loading"
@@ -1039,7 +1040,7 @@ export default function App() {
             <p className="text-gray-500">Generating questions based on your specific study notes.</p>
           </motion.div>
         )}
-
+ 
         {status === 'quizzing' && (
           <motion.div
             key="quizzing"
@@ -1084,7 +1085,7 @@ export default function App() {
                   </div>
                 </div>
               </div>
-
+ 
               <div className="flex-1 relative">
                 <AnimatePresence mode="wait">
                   {isTimerPaused ? (
@@ -1125,7 +1126,7 @@ export default function App() {
                           {quizQuestions[currentQuestionIdx].question}
                         </ReactMarkdown>
                       </h2>
-
+ 
                   <div className="grid gap-3">
                     {quizQuestions[currentQuestionIdx].options.map((option, idx) => {
                       const isCorrect = idx === quizQuestions[currentQuestionIdx].correctAnswerIndex;
@@ -1137,7 +1138,7 @@ export default function App() {
                         else if (isSelected) appearance = "bg-red-50 border-red-500 text-red-700";
                         else appearance = "bg-white border-gray-100 opacity-50";
                       }
-
+ 
                       return (
                         <button
                           key={idx}
@@ -1162,7 +1163,7 @@ export default function App() {
                       );
                     })}
                   </div>
-
+ 
                   <AnimatePresence>
                     {showExplanation && (
                       <motion.div
@@ -1193,7 +1194,7 @@ export default function App() {
                 )}
               </AnimatePresence>
             </div>
-
+ 
             <div className="mt-12 flex justify-between items-center bg-white p-4 rounded-2xl border border-gray-100 shadow-sm">
                 <button 
                   onClick={handleNew}
@@ -1216,7 +1217,7 @@ export default function App() {
             </div>
           </motion.div>
         )}
-
+ 
         {status === 'quiz-results' && (
           <motion.div
             key="quiz-results"
@@ -1231,7 +1232,7 @@ export default function App() {
               {/* Achievement Background Accent */}
               <div className="absolute -top-24 -right-24 w-64 h-64 bg-indigo-50 rounded-full blur-3xl opacity-60" />
               <div className="absolute -bottom-24 -left-24 w-64 h-64 bg-brand-primary/5 rounded-full blur-3xl opacity-60" />
-
+ 
               <div className="relative z-10">
                 <div className="mb-10 inline-flex items-center justify-center w-24 h-24 bg-indigo-50 text-indigo-600 rounded-3xl">
                   <GraduationCap className="w-12 h-12" />
@@ -1241,7 +1242,7 @@ export default function App() {
                 <p className="text-gray-500 mb-12 text-lg">
                   {getMotivationalMessage(quizScore, quizQuestions.length)}
                 </p>
-
+ 
                 <div className="flex justify-center gap-12 mb-12">
                   <div className="text-center">
                     <p className="text-[10px] uppercase font-bold tracking-[0.2em] text-gray-400 mb-2">Final Score</p>
@@ -1257,7 +1258,7 @@ export default function App() {
                     </p>
                   </div>
                 </div>
-
+ 
                 <div className="space-y-4">
                   <button 
                     onClick={handleStartQuiz}
@@ -1274,7 +1275,7 @@ export default function App() {
                     Back to Study Notes
                   </button>
                 </div>
-
+ 
                 <button 
                   onClick={handleNew}
                   className="mt-10 text-xs font-bold text-gray-400 hover:text-brand-primary transition-all uppercase tracking-widest"
@@ -1285,7 +1286,7 @@ export default function App() {
             </div>
           </motion.div>
         )}
-
+ 
         {status === 'exam-prep-loading' && (
           <motion.div
             key="exam-prep-loading"
@@ -1300,7 +1301,7 @@ export default function App() {
             <p className="text-gray-500">Curating a balanced mix of 2, 4, and 10 mark questions for your topic.</p>
           </motion.div>
         )}
-
+ 
         {status === 'exam-prep' && practicePaper && (
           <motion.div
             key="exam-prep"
@@ -1327,7 +1328,7 @@ export default function App() {
                   </button>
                 </div>
               </div>
-
+ 
               <div className="bg-white rounded-[2rem] border border-gray-200 shadow-[0_30px_60px_rgba(0,0,0,0.03)] p-12 md:p-20 relative font-serif">
                 <div className="text-center mb-16 border-b-2 border-gray-900 pb-12">
                   <h1 className="text-4xl font-black text-gray-900 mb-6 uppercase tracking-tight">Examination Department</h1>
@@ -1348,7 +1349,7 @@ export default function App() {
                     </div>
                   </div>
                 </div>
-
+ 
                 <div className="space-y-16">
                   {practicePaper.sections && practicePaper.sections.map((section, sIdx) => (
                     <div key={sIdx}>
@@ -1356,7 +1357,7 @@ export default function App() {
                         <h3 className="text-xl font-black text-gray-900 mb-2 uppercase tracking-wide">{section.sectionTitle}</h3>
                         <p className="text-gray-500 italic text-sm">{section.description}</p>
                       </div>
-
+ 
                       <div className="space-y-10">
                         {section.questions.map((q, qIdx) => (
                           <div key={q.id} className="flex gap-6 group">
@@ -1419,18 +1420,18 @@ export default function App() {
                     </div>
                   ))}
                 </div>
-
+ 
                 <div className="mt-20 pt-12 border-t-2 border-dashed border-gray-200 text-center text-gray-400 italic text-sm no-print">
                   *** End of Question Paper (Answers follow below) ***
                 </div>
-
+ 
                 {/* Print-friendly Model Answers Section */}
                 <div className="mt-32 pt-20 border-t-4 border-double border-gray-900 break-before-page">
                   <div className="text-center mb-16">
                     <h2 className="text-3xl font-black text-gray-900 uppercase tracking-[0.2em] mb-4">Model Answer Key</h2>
                     <p className="text-gray-500 font-sans italic tracking-wide">CONFIDENTIAL: FOR ACADEMIC REFERENCE ONLY</p>
                   </div>
-
+ 
                   <div className="space-y-20">
                     {practicePaper.sections && practicePaper.sections.map((section, sIdx) => (
                       <div key={`ans-${sIdx}`} className="space-y-12">
@@ -1465,7 +1466,7 @@ export default function App() {
                     ))}
                   </div>
                 </div>
-
+ 
                 <div className="mt-20 pt-12 border-t-2 border-dashed border-gray-200 text-center text-gray-400 italic text-sm">
                   *** End of Document ***
                 </div>
@@ -1474,10 +1475,11 @@ export default function App() {
           </motion.div>
         )}
       </AnimatePresence>
-
+ 
       <footer className="py-12 border-t border-gray-100 text-center opacity-20 select-none no-print">
         <p className="text-[10px] font-mono uppercase tracking-[0.3em]">Built for Academic Productivity</p>
       </footer>
     </div>
   );
 }
+ 
