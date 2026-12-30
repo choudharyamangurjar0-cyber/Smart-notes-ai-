@@ -19,7 +19,8 @@ async function requestGemini(args: GeminiRequest): Promise<string> {
   const data = await response.json();
 
   if (!response.ok) {
-    throw new Error(data.error || `Gemini API error: ${response.status}`);
+    const detail = typeof data.error === "string" ? data.error : data.error?.message || JSON.stringify(data);
+    throw new Error(`${response.status}: ${detail}`);
   }
 
   return (data.candidates || [])
