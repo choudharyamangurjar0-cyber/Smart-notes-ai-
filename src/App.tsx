@@ -11,6 +11,7 @@ import html2pdf from 'html2pdf.js';
 import { TransformWrapper, TransformComponent } from 'react-zoom-pan-pinch';
 import { generateStudyNotes, generateQuiz, QuizQuestion, generatePracticePaper, PracticePaper, chatWithNotes, StudySection, DEFAULT_SECTIONS, analyzePYQ, generateLastNightRevision, generateMockPaper } from './services/geminiService';
 import { cn } from './lib/utils';
+import { BannerAd, NativeAd } from './Ads';
  
 type StudyState = 'idle' | 'generating' | 'viewing' | 'quizzing' | 'quiz-loading' | 'quiz-results' | 'exam-prep' | 'exam-prep-loading' | 'mode-selector' | 'input-step';
  
@@ -414,6 +415,9 @@ export default function App() {
               ))}
             </div>
  
+            <NativeAd />
+            <BannerAd />
+
             <div className="mt-20 flex flex-wrap justify-center gap-10 opacity-30">
               <span className="text-xs font-black uppercase tracking-[0.3em]">KUK (Kurukshetra)</span>
               <span className="text-xs font-black uppercase tracking-[0.3em]">MDU (Rohtak)</span>
@@ -997,6 +1001,9 @@ export default function App() {
                     </div>
                   </div>
  
+                  <BannerAd />
+                  <NativeAd />
+
                   {/* Desktop Only Footer in Main area */}
                   <div className="flex items-center justify-between px-4 pb-12 no-print">
                     <p className="text-[10px] font-mono uppercase tracking-[0.2em] text-gray-400">Engine: SmartNotes-v4.2-Academic</p>
