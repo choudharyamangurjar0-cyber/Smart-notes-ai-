@@ -103,6 +103,11 @@
 }
 
 @layer base {
+  html,
+  body {
+    overflow-x: clip;
+    max-width: 100%;
+  }
   body {
     @apply bg-bg-main text-gray-900 font-sans antialiased;
   }
@@ -111,12 +116,25 @@
 .markdown-body {
   @apply prose prose-gray max-w-none 
          prose-headings:font-sans prose-headings:font-bold prose-headings:tracking-tight
-         prose-h1:text-center prose-h1:text-4xl prose-h1:font-display prose-h1:italic prose-h1:mb-12
-         prose-h2:text-2xl prose-h2:text-gray-900 prose-h2:border-b prose-h2:border-gray-200 prose-h2:pb-3 prose-h2:mt-16 prose-h2:flex prose-h2:items-center prose-h2:gap-3
-         prose-h3:text-lg prose-h3:text-gray-800 prose-h3:mt-8
+         prose-h1:text-center prose-h1:text-2xl sm:prose-h1:text-4xl prose-h1:font-display prose-h1:italic prose-h1:mb-8 sm:prose-h1:mb-12
+         prose-h2:text-xl sm:prose-h2:text-2xl prose-h2:text-gray-900 prose-h2:border-b prose-h2:border-gray-200 prose-h2:pb-3 prose-h2:mt-10 sm:prose-h2:mt-16 prose-h2:flex prose-h2:items-center prose-h2:gap-2 sm:prose-h2:gap-3 prose-h2:flex-wrap
+         prose-h3:text-base sm:prose-h3:text-lg prose-h3:text-gray-800 prose-h3:mt-8
          prose-strong:text-brand-primary prose-strong:font-bold
-         prose-blockquote:border-l-4 prose-blockquote:border-brand-primary prose-blockquote:bg-indigo-50/50 prose-blockquote:py-4 prose-blockquote:px-6 prose-blockquote:rounded-r-lg prose-blockquote:italic
+         prose-blockquote:border-l-4 prose-blockquote:border-brand-primary prose-blockquote:bg-indigo-50/50 prose-blockquote:py-4 prose-blockquote:px-4 sm:prose-blockquote:px-6 prose-blockquote:rounded-r-lg prose-blockquote:italic
          prose-table:w-full prose-table:border-collapse prose-th:bg-gray-50 prose-th:px-4 prose-th:py-3 prose-th:text-xs prose-th:uppercase prose-th:tracking-wider prose-td:px-4 prose-td:py-3 prose-td:text-sm prose-td:align-top;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+.markdown-body pre {
+  @apply max-w-full overflow-x-auto;
+}
+
+.markdown-body .katex-display {
+  max-width: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding-bottom: 0.25rem;
 }
 
 .markdown-body table {
@@ -124,7 +142,7 @@
 }
 
 .markdown-body td {
-  @apply min-w-[150px] whitespace-normal break-words;
+  @apply min-w-[120px] sm:min-w-[150px] whitespace-normal break-words;
 }
 
 .markdown-body h2 {
@@ -139,14 +157,64 @@
   @apply mx-auto my-8 rounded-2xl shadow-lg border border-gray-100 max-w-full;
 }
 
+/* Dedicated PDF clone styling so html2canvas captures the full document cleanly on mobile Chrome */
+.pdf-export-clone {
+  width: 720px;
+  max-width: 720px;
+  padding: 28px 32px;
+  background: #ffffff;
+  color: #111827;
+  box-sizing: border-box;
+  overflow: visible !important;
+  height: auto !important;
+  max-height: none !important;
+}
+
+.pdf-export-clone .markdown-body {
+  overflow: visible !important;
+  max-width: none !important;
+}
+
+.pdf-export-clone .markdown-body table {
+  display: table !important;
+  width: 100% !important;
+  overflow: visible !important;
+}
+
+.pdf-export-clone .markdown-body pre,
+.pdf-export-clone .markdown-body .katex-display {
+  overflow: visible !important;
+  white-space: pre-wrap !important;
+}
+
+.pdf-export-clone .markdown-body h1,
+.pdf-export-clone .markdown-body h2,
+.pdf-export-clone .markdown-body h3,
+.pdf-export-clone .markdown-body tr,
+.pdf-export-clone .markdown-body blockquote {
+  break-inside: avoid;
+  page-break-inside: avoid;
+}
+
+.pdf-export-clone .no-print {
+  display: none !important;
+}
+
 @media print {
   .no-print {
     display: none !important;
   }
+  html,
   body {
     background: white;
+    overflow: visible !important;
+    height: auto !important;
   }
   .markdown-body {
     @apply prose-sm max-w-none;
+  }
+  .markdown-body table {
+    display: table !important;
+    overflow: visible !important;
   }
 }
